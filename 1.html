@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jQuery Практика - Списки дел и формы</title>
+    <!-- Подключаем jQuery с CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .task-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 550px;
+            transition: transform 0.3s ease;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        h1, h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .todo-list {
+            list-style-type: none;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .todo-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .todo-item:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+        
+        .todo-item:nth-child(odd) {
+            background-color: white;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .error {
+            border-color: #ff3860 !important;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .error-message {
+            color: #ff3860;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .greeting {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            display: none;
+        }
+        
+        .task-description {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .instructions h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .gray-bg {
+            background-color: #e0e0e0 !important;
+        }
+        
+        .white-bg {
+            background-color: white !important;
+        }
+        
+        .new-item {
+            animation: highlight 1s ease;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: #ffeb3b; }
+            100% { background-color: inherit; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Практика с jQuery</h1>
+    
+    <div class="container">
+        <!-- Задание 1 -->
+        <div class="task-card">
+            <h2>Задание 1: Список дел</h2>
+            
+            <div class="task-description">
+                <strong>Требуется:</strong>
+                <ol>
+                    <li>Изменить заголовок страницы</li>
+                    <li>Покрасить четные элементы в серый, нечетные - в белый</li>
+                    <li>Добавить новый пункт "Изучить jQuery"</li>
+                </ol>
+            </div>
+            
+            <h3>Мои задачи на сегодня:</h3>
+            <ul class="todo-list" id="todoList">
+                <li class="todo-item">Проснуться</li>
+                <li class="todo-item">Выпить кофе</li>
+                <li class="todo-item">Проверить почту</li>
+                <li class="todo-item">Сделать зарядку</li>
+                <li class="todo-item">Пойти на работу</li>
+            </ul>
+            
+            <button class="btn" id="processList">Обработать список</button>
+        </div>
+        
+        <!-- Задание 2 -->
+        <div class="task-card">
+            <h2>Задание 2: Работа с формами</h2>
+            
+            <div class="task-description">
+                <strong>Требуется:</strong>
+                <ol>
+                    <li>При потере фокуса проверить поле "Имя"</li>
+                    <li>При отправке формы вывести приветствие</li>
+                    <li>Все делать без перезагрузки страницы</li>
+                </ol>
+            </div>
+            
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="name">Имя:</label>
+                    <input type="text" id="name" name="name" placeholder="Введите ваше имя">
+                    <div class="error-message" id="nameError">Поле "Имя" обязательно для заполнения!</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Пароль:</label>
+                    <input type="password" id="password" name="password" placeholder="Введите пароль">
+                </div>
+                
+                <button type="submit" class="btn">Отправить</button>
+            </form>
+            
+            <div class="greeting" id="greeting">
+                <!-- Сюда будет вставлено приветствие -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ждем полной загрузки документа
+        $(document).ready(function() {
+            console.log("jQuery подключен и работает!");
+            
+            // Задание 1: Работа со списком дел
+            $('#processList').on('click', function() {
+                console.log("Обработка списка начата");
+                
+                // 1. Изменяем заголовок страницы
+                $('title').text('jQuery - Обработанный список дел');
+                console.log("Заголовок страницы изменен");
+                
+                // 2. Покрасить четные элементы в серый, нечетные в белый
+                $('#todoList .todo-item').each(function(index) {
+                    // jQuery считает с 0, поэтому:
+                    // index 0 -> нечетный (1) -> белый
+                    // index 1 -> четный (2) -> серый
+                    
+                    // Сначала убираем все классы цветов
+                    $(this).removeClass('gray-bg white-bg');
+                    
+                    // Добавляем нужный класс
+                    if ((index + 1) % 2 === 0) {
+                        // Четный элемент (индекс 1, 3, 5...)
+                        $(this).addClass('gray-bg');
+                    } else {
+                        // Нечетный элемент (индекс 0, 2, 4...)
+                        $(this).addClass('white-bg');
+                    }
+                });
+                console.log("Элементы списка раскрашены");
+                
+                // 3. Добавить новый пункт в конец списка
+                const newItem = $('<li class="todo-item new-item">Изучить jQuery</li>');
+                $('#todoList').append(newItem);
+                console.log("Новый пункт добавлен");
+                
+                // Анимация для кнопки
+                $(this).text('Готово!');
+                setTimeout(() => {
+                    $(this).text('Обработать список');
+                }, 1000);
+            });
+            
+            // Задание 2: Работа с формой
+            
+            // Проверка поля "Имя" при потере фокуса (blur)
+            $('#name').on('blur', function() {
+                validateNameField();
+            });
+            
+            // Функция валидации поля "Имя"
+            function validateNameField() {
+                const nameValue = $('#name').val().trim();
+                const nameInput = $('#name');
+                const nameError = $('#nameError');
+                
+                if (nameValue === '') {
+                    // Поле пустое - показываем ошибку
+                    nameInput.addClass('error');
+                    nameError.fadeIn(300);
+                    return false;
+                } else {
+                    // Поле заполнено - скрываем ошибку
+                    nameInput.removeClass('error');
+                    nameError.fadeOut(300);
+                    return true;
+                }
+            }
+            
+            // Обработка отправки формы
+            $('#userForm').on('submit', function(event) {
+                // Предотвращаем стандартную отправку формы (перезагрузку страницы)
+                event.preventDefault();
+                console.log("Форма отправлена");
+                
+                // Проверяем поле "Имя"
+                const isNameValid = validateNameField();
+                
+                if (isNameValid) {
+                    // Получаем значение имени
+                    const userName = $('#name').val().trim();
+                    
+                    // Формируем приветствие
+                    const greetingText = `Привет, ${userName}! Добро пожаловать в мир jQuery!`;
+                    
+                    // Вставляем приветствие в элемент
+                    $('#greeting')
+                        .text(greetingText)
+                        .fadeIn(500);
+                    
+                    // Анимация для кнопки отправки
+                    $('button[type="submit"]')
+                        .text('Отправлено!')
+                        .css('background', 'linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%)');
+                    
+                    // Через 2 секунды возвращаем кнопку в исходное состояние
+                    setTimeout(() => {
+                        $('button[type="submit"]')
+                            .text('Отправить')
+                            .css('background', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)');
+                    }, 2000);
+                    
+                    // Очищаем поле пароля (но не имя)
+                    $('#password').val('');
+                    
+                    console.log("Приветствие показано: " + greetingText);
+                } else {
+                    // Если имя не валидно, показываем ошибку
+                    console.log("Форма не отправлена: ошибка в поле Имя");
+                    
+                    // Анимация для кнопки при ошибке
+                    $('button[type="submit"]')
+                        .text('Ошибка!')
+                        .css('background', 'linear-gradient(135deg, #ff3860 0%, #cc2e5d 100%)');
+                    
+                    setTimeout(() => {
+                        $('button[type="submit"]')
+                            .text('Отправить')
+                            .css('background', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)');
+                    }, 1000);
+                }
+            });
+            
+            // Дополнительная функция: подсветка полей при фокусе
+            $('input').on('focus', function() {
+                $(this).css('box-shadow', '0 0 0 3px rgba(102, 126, 234, 0.3)');
+            }).on('blur', function() {
+                $(this).css('box-shadow', 'none');
+            });
+            
+            // Бонус: добавляем возможность удаления элементов списка по клику
+            $(document).on('click', '.todo-item', function() {
+                if (!$(this).hasClass('new-item')) {
+                    $(this).fadeOut(300, function() {
+                        $(this).remove();
+                        // После удаления перекрашиваем оставшиеся элементы
+                        $('#todoList .todo-item').each(function(index) {
+                            $(this).removeClass('gray-bg white-bg');
+                            if ((index + 1) % 2 === 0) {
+                                $(this).addClass('gray-bg');
+                            } else {
+                                $(this).addClass('white-bg');
+                            }
+                        });
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
